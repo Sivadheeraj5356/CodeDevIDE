@@ -2,6 +2,9 @@
     "functions": {
       "app/api/gen-ai-code/route.jsx": {
         "maxDuration": 60 
+      },
+      "app/api/ai-chat/route.jsx": {
+        "maxDuration": 60
       }
     }
-  }
+}
