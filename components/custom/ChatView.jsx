@@ -63,7 +63,15 @@ const ChatView = () => {
         workspaceId:id
       })
     }catch(err){
-      const message = err?.response?.data?.error || err?.message || 'Something went wrong'
+      // Platform errors (e.g. a Vercel 504) come back as an object like
+      // {code, message}; rendering that object crashes React (error #31).
+      // Normalize to a string before it reaches state.
+      const apiError = err?.response?.data?.error
+      const message =
+        (typeof apiError === 'string' && apiError) ||
+        (typeof apiError?.message === 'string' && apiError.message) ||
+        (typeof err?.message === 'string' && err.message) ||
+        'Something went wrong'
       console.error('getAiResponse failed:', message)
       // Kept out of the message list so a failed turn is not saved to the
       // workspace and the retry can resend the same conversation.
