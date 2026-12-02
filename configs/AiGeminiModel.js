@@ -108,6 +108,23 @@ async function callOpenAiCompatible(endpoint, key, model, messages, config) {
   return { text, finishReason: finishReason === "length" ? "MAX_TOKENS" : "STOP" };
 }
 
+// Keep under the Vercel function limit (60s) with room for the fallback
+// providers to answer after a Gemini timeout.
+const GEMINI_TIMEOUT_MS = 25000;
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => {
+        const error = new Error(`${label} timed out after ${ms}ms`);
+        error.status = 504;
+        reject(error);
+      }, ms)
+    ),
+  ]);
+}
+
 function fallbackProviders() {
   const providers = [];
   if (process.env.GROQ_API_KEY) {
@@ -131,7 +148,14 @@ function createSession(history, config) {
           name: "gemini",
           run: async () => {
             const session = getModel().startChat({ generationConfig: config, history });
-            const result = await session.sendMessage(prompt);
+            // Gemini has no default client timeout: a hung call outlives the
+            // serverless function and the user gets a bare 504. Bound it so the
+            // failure falls through to the fallback providers instead.
+            const result = await withTimeout(
+              session.sendMessage(prompt, { timeout: GEMINI_TIMEOUT_MS }),
+              GEMINI_TIMEOUT_MS + 5000,
+              "gemini"
+            );
             return {
               text: result.response.text(),
               finishReason: result.response.candidates?.[0]?.finishReason,
@@ -227,6 +251,13 @@ export function describeAiError(error) {
     return {
       status: 503,
       message: "Gemini is overloaded right now. Try again in a moment.",
+    };
+  }
+
+  if (status === 504 || /timed out|timeout/i.test(error?.message || "")) {
+    return {
+      status: 503,
+      message: "The AI model took too long to respond. Try again.",
     };
   }
 
