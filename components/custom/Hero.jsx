@@ -9,6 +9,7 @@ import { UserDetailsContext } from '@/context/UserDetailContext'
 import { useMutation } from 'convex/react'
 import { api } from '@/convex/_generated/api'
 import { useRouter } from 'next/navigation'
+import { loadSession, clearSession } from '@/lib/session'
 const Hero = () => {
   const router = useRouter()
   const[input , setInput]=useState('')
@@ -22,7 +23,12 @@ const Hero = () => {
  const onGenerate = async(input) => {
     if(!input?.trim() || creating) return
 
-    if(!userDetails || !userDetails._id){
+    // The Google ID token expires after about an hour. Past that the backend
+    // rejects every call as "Not authenticated" (a bare Server Error in the
+    // browser), so send the user back through sign-in instead of calling it.
+    if(!userDetails || !userDetails._id || !loadSession()){
+      clearSession();
+      setUserDetails(undefined);
       setOpenDialog(true);
       return;
     }
@@ -55,7 +61,14 @@ const Hero = () => {
       router.push(`/workspace/${workspaceId}`);
     } catch (err) {
       console.error("Error in onGenerate:", err);
-      setError('Could not start your project. Please try again.')
+      if(!loadSession()){
+        clearSession();
+        setUserDetails(undefined);
+        setOpenDialog(true);
+        setError('Your session expired. Please sign in again.')
+      } else {
+        setError('Could not start your project. Please try again.')
+      }
       setCreating(false)
     }
 }
@@ -103,3 +116,4 @@ const Hero = () => {
 }
 
 export default Hero
+
