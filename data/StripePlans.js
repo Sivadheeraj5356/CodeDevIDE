@@ -9,7 +9,7 @@ export default [
     features: [
       'Higher generation allowance',
       'Saved projects across devices',
-      'Export and Deploy to CodeSandbox',
+      'Export to CodeSandbox',
       'Priority when free-tier quota is tight'
     ]
   },
@@ -24,7 +24,7 @@ export default [
       'Everything in Monthly',
       'Best value for regular use',
       'One payment for 12 months',
-      'Same export and deploy tools'
+      'Same export tools'
     ],
     highlight: true
   }

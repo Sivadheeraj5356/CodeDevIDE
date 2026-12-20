@@ -34,8 +34,8 @@ const troubleshooting = [
     a: 'Open the Console tab inside the preview. The generated code can only use the dependencies this app pre-installs, so an import of an unlisted package will fail to resolve.'
   },
   {
-    q: 'Deploy opened CodeSandbox',
-    a: 'That is expected. Deploy publishes the generated project to a CodeSandbox preview and Export opens the same project in the CodeSandbox editor. Neither one deploys to a domain of your own.'
+    q: 'What happens when I export?',
+    a: 'Export opens your project in the CodeSandbox editor. Wait for the preview to load before exporting. You still need a hosting provider to publish on your own domain.'
   },
   {
     q: 'My projects are missing',

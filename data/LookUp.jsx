@@ -3,7 +3,7 @@ import dedent from "dedent";
 export default {
   SUGGSTIONS: ['Create ToDo App in React', 'Create Budget Track App', 'Create Gym Managment Portal Dashboard', 'Create Quizz App On History', 'Create Login Signup Screen'],
   HERO_HEADING: 'What do you want to build?',
-  HERO_DESC: 'Prompt, run, edit, and deploy full-stack web apps.',
+  HERO_DESC: 'Generate a web app, edit the code and export it to CodeSandbox.',
   INPUT_PLACEHOLDER: 'What you want to build?',
   SIGNIN_HEADING: 'Continue to CodeDevAI',
   SIGNIN_SUBHEADING: 'Sign in with Google to start generating and saving projects.',

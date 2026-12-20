@@ -76,7 +76,7 @@ const Hero = () => {
  return (
     <div className='flex w-full flex-col mt-20 sm:mt-36 xl:mt-42 gap-3 justify-center items-center px-4 sm:px-0'>
       <h2 className='font-bold text-3xl sm:text-4xl tracking-tight text-center '>What do you want to build?</h2>
-      <p className='text-gray-400 font-medium'>Prompt, run, edit, and deploy full-stack web applications</p>
+      <p className='text-gray-400 font-medium'>Generate a web app, edit the code and export it to CodeSandbox</p>
       <div className='p-5 border border-[#2A3130] rounded-2xl max-w-xl w-full mt-3 bg-[#171B1C]'>
       <div className='flex gap-2 '>
          <textarea name="" id=""
