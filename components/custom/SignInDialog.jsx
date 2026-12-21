@@ -17,6 +17,7 @@ const SignInDialog = ({openDialog, closeDialog}) => {
   const {userDetails, setUserDetails} = useContext(UserDetailsContext)
   const createUser = useMutation(api.users.CreateUser)
   const [signInError, setSignInError] = useState(null)
+  const [browserSignIn, setBrowserSignIn] = useState(true)
   const [signingIn, setSigningIn] = useState(false)
 
   useEffect(() => {
@@ -72,22 +73,31 @@ const SignInDialog = ({openDialog, closeDialog}) => {
         <DialogHeader>
           <DialogTitle className='font-bold text-2xl text-center'>Continue with CodeDevAI</DialogTitle>
           <DialogDescription className='mt-2 text-center'>
-            To use CodeDev login your account or create one
+            Sign in with Google to continue.
           </DialogDescription>
         </DialogHeader>
         <div className='flex flex-col items-center justify-center gap-3'>
           <div className={signingIn ? 'opacity-50 pointer-events-none mt-3' : 'mt-3'}>
             <GoogleLogin
+              key={browserSignIn ? "browser" : "popup"}
+              use_fedcm_for_button={browserSignIn}
               onSuccess={onGoogleSuccess}
               onError={() => setSignInError('Google sign in failed. Check that popups are allowed for this site.')}
               theme='filled_black'
               size='large'
               shape='rectangular'
               text='signin_with'
-              width='260'
+              width='240'
             />
           </div>
           {signingIn && <div className='text-sm text-muted-foreground'>Signing you in...</div>}
+          <p className="text-sm text-center text-muted-foreground">
+            {browserSignIn ? 'If nothing opens, allow pop-ups for this site only or try Chrome.' : 'Allow pop-ups for this site only, then select Google above.'}
+          </p>
+          <button type="button" disabled={signingIn} className="text-sm underline underline-offset-4"
+            onClick={() => { setSignInError(null); setBrowserSignIn(value => !value) }}>
+            {browserSignIn ? 'Switch to Google pop-up' : 'Switch to browser sign-in'}
+          </button>
           {signInError && <div className='w-full bg-red-500/10 border border-red-500/40 text-red-300 text-sm rounded-md p-3 break-words'>
             {signInError}
           </div>}
